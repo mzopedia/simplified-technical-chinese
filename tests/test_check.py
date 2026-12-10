@@ -61,19 +61,29 @@ class TestVocab(unittest.TestCase):
         self.assertNotIn("3.5", rules(f))
 
     def test_deng_inside_term_after_list_marker(self):
-        # 「幂等」「初等」这类词里的「等」不是列举结尾，跟在「、」「和」后面也不报。
         for text in (
             "请求头里带上订单号、幂等键。",
             "请求头里带上订单号和幂等键。",
             "接口要保证可重试以及幂等。",
-            "课程包括线性代数和初等数论。",
+            "检查重试策略及幂等性。",
+            "检查请求 ID 和 幂等键。",
+            "课程涵盖线性代数和初等数论。",
+            "分开存放优等品、劣等品。",
+            "记录故障发生在何时、何地、何等负载下。",
         ):
             with self.subTest(text=text):
                 self.assertNotIn("3.5", rules(self.checker.check_text(text)))
 
     def test_deng_enumeration_still_flagged_near_term(self):
-        f = self.checker.check_text("支持订单号、幂等键等字段。")
-        self.assertIn("3.5", rules(f))
+        for text in (
+            "支持订单号、幂等键等字段。",
+            "支持开方、乘幂等运算。",
+            "系统在月末、月初等时段执行。",
+            "记录方案的成本、优劣等信息。",
+            "课程涵盖代数、几何等学科。",
+        ):
+            with self.subTest(text=text):
+                self.assertIn("3.5", rules(self.checker.check_text(text)))
 
     def test_quoted_text_is_skipped(self):
         f = self.checker.check_text("不写「请」「您」「进行」。")
